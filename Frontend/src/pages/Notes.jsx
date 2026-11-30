@@ -152,7 +152,7 @@ export default function Notes() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl" style={{ fontFamily: 'Outfit, sans-serif' }}>Notes & Résultats</h1>
+          <h1 className="text-2xl md:text-3xl" style={{ fontFamily: 'Public Sans, sans-serif' }}>Notes & Résultats</h1>
           <p className="text-xs md:text-sm mt-1" style={{ color: 'var(--c-text-muted)' }}>
             {notes.length} document(s) publié(s)
           </p>

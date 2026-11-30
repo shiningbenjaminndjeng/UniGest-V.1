@@ -171,7 +171,7 @@ export default function Layout() {
           </div>
           {sidebarOpen && (
             <div className="overflow-hidden">
-              <div className="font-black text-lg leading-none gradient-text" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              <div className="font-black text-lg leading-none gradient-text" style={{ fontFamily: 'Public Sans, sans-serif' }}>
                 UniGest
               </div>
               <div className="text-xs mt-0.5 truncate" style={{ color: 'var(--c-text-muted)' }}>
@@ -219,7 +219,7 @@ export default function Layout() {
               <Zap size={18} color="white" />
             </div>
             <div>
-              <div className="font-black text-lg leading-none gradient-text" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              <div className="font-black text-lg leading-none gradient-text" style={{ fontFamily: 'Public Sans, sans-serif' }}>
                 UniGest
               </div>
               <div className="text-xs" style={{ color: 'var(--c-text-muted)' }}>
@@ -327,7 +327,7 @@ export default function Layout() {
                   }}
                 >
                   <div className="p-4 border-b" style={{ borderColor: 'var(--c-border)' }}>
-                    <p className="font-bold text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="font-bold text-sm" style={{ fontFamily: 'Public Sans, sans-serif' }}>
                       Notifications
                       {totalNonLu > 0 && (
                         <span className="ml-2 text-xs px-1.5 py-0.5 rounded-lg"

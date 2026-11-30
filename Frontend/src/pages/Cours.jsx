@@ -201,7 +201,7 @@ function UploadModal({ ues, onClose, onSuccess }) {
               style={{ background: 'rgba(79,142,247,0.15)', color: 'var(--c-primary)' }}>
               <Upload size={15} />
             </div>
-            <h3 className="font-black text-base" style={{ color: 'var(--c-text)', fontFamily: 'Outfit, sans-serif' }}>
+            <h3 className="font-black text-base" style={{ color: 'var(--c-text)', fontFamily: 'Public Sans, sans-serif' }}>
               Partager un document
             </h3>
           </div>
@@ -568,7 +568,7 @@ function EtudiantsUEModal({ ue, onClose }) {
                 </span>
               </div>
               <h3 className="font-black text-base mt-1"
-                style={{ color: 'var(--c-text)', fontFamily: 'Outfit, sans-serif', wordBreak: 'break-word' }}>
+                style={{ color: 'var(--c-text)', fontFamily: 'Public Sans, sans-serif', wordBreak: 'break-word' }}>
                 {ue.nom}
               </h3>
             </div>
@@ -586,7 +586,7 @@ function EtudiantsUEModal({ ue, onClose }) {
             ].map(({ label, value, color, icon: Icon }) => (
               <div key={label} className="text-center p-2 rounded-xl" style={{ background: 'var(--c-surface2)' }}>
                 <Icon size={14} className="mx-auto mb-1" style={{ color }} />
-                <p className="text-lg font-black leading-none" style={{ color, fontFamily: 'Outfit, sans-serif' }}>
+                <p className="text-lg font-black leading-none" style={{ color, fontFamily: 'Public Sans, sans-serif' }}>
                   {loading ? '…' : value}
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--c-text-muted)' }}>{label}</p>
@@ -621,7 +621,7 @@ function EtudiantsUEModal({ ue, onClose }) {
                     style={{
                       background: etudiant.rang === 'delegue' ? 'rgba(168,85,247,0.15)' : 'rgba(79,142,247,0.15)',
                       color: etudiant.rang === 'delegue' ? 'var(--c-delegue)' : 'var(--c-primary)',
-                      fontFamily: 'Outfit, sans-serif',
+                      fontFamily: 'Public Sans, sans-serif',
                     }}>
                     {etudiant.prenom?.[0]}{etudiant.nom?.[0]}
                   </div>

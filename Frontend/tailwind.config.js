@@ -18,8 +18,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['DM Sans', 'sans-serif'],
-        display: ['Syne', 'sans-serif'],
+        sans: ['Public Sans', 'sans-serif'],
+        display: ['Public Sans', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
     }

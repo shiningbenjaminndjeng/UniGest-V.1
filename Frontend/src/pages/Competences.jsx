@@ -187,11 +187,11 @@ export default function Competences() {
             <div className="p-4 pt-0">
               <div className="flex items-end gap-3 -mt-7 mb-3">
                 <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black border-4 relative z-10"
-                  style={{ background: 'var(--g-primary)', color: 'white', borderColor: 'var(--c-surface)', fontFamily: 'Outfit, sans-serif' }}>
+                  style={{ background: 'var(--g-primary)', color: 'white', borderColor: 'var(--c-surface)', fontFamily: 'Public Sans, sans-serif' }}>
                   {user?.prenom?.[0]}{user?.nom?.[0]}
                 </div>
                 <div className="flex-1 pb-0.5">
-                  <h2 className="text-lg font-black leading-tight" style={{ color: 'var(--c-text)', fontFamily: 'Outfit, sans-serif', wordBreak: 'break-word' }}>{user?.prenom} {user?.nom}</h2>
+                  <h2 className="text-lg font-black leading-tight" style={{ color: 'var(--c-text)', fontFamily: 'Public Sans, sans-serif', wordBreak: 'break-word' }}>{user?.prenom} {user?.nom}</h2>
                   {comp.titre && <p className="text-xs" style={{ color: 'var(--c-text-muted)' }}>{comp.titre}</p>}
                 </div>
                 <div className="pb-0.5">

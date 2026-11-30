@@ -1,14 +1,7 @@
 // src/components/ui/Spinner.jsx — Indicateur de chargement
-export const Spinner = ({ size = 'md', text = '' }) => {
-  const sizes = { sm: 'w-4 h-4', md: 'w-8 h-8', lg: 'w-12 h-12' };
-  return (
-    <div className="flex flex-col items-center justify-center gap-3 py-8">
-      <div className={`${sizes[size]} border-2 border-t-transparent rounded-full animate-spin`}
-        style={{ borderColor: 'var(--c-border)', borderTopColor: 'var(--c-primary)' }} />
-      {text && <p className="text-sm" style={{ color: 'var(--c-text-muted)' }}>{text}</p>}
-    </div>
-  );
-};
+export const Spinner = ({ text = 'Chargement…' }) => (
+  <p className="text-sm py-6 text-center" style={{ color: 'var(--c-text-muted)' }}>{text}</p>
+);
 
 // src/components/ui/Empty.jsx — État vide
 export const Empty = ({ icon: Icon, title, subtitle, action }) => (

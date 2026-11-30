@@ -1,9 +1,9 @@
-// src/pages/Login.jsx — Page de connexion redesignée
+// src/pages/Login.jsx — Connexion (mise en page en deux colonnes)
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
-import { Eye, EyeOff, Zap, Lock, Mail, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, GraduationCap } from 'lucide-react';
 
 export default function Login() {
   const { login } = useAuth();
@@ -19,7 +19,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(form.email, form.password);
-      toast.success('Connexion réussie !');
+      toast.success('Connexion réussie');
       navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Email ou mot de passe incorrect');
@@ -27,109 +27,66 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-dots"
-      style={{ background: 'var(--c-bg)' }}>
-      {/* Blobs décoratifs */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute w-96 h-96 rounded-full"
-          style={{ background: 'var(--c-primary)', filter: 'blur(120px)', opacity: 0.06, top: '10%', left: '10%' }} />
-        <div className="absolute w-80 h-80 rounded-full"
-          style={{ background: 'var(--c-delegue)', filter: 'blur(100px)', opacity: 0.05, bottom: '20%', right: '15%' }} />
-        <div className="absolute w-60 h-60 rounded-full"
-          style={{ background: 'var(--c-prof)', filter: 'blur(80px)', opacity: 0.04, top: '60%', left: '60%' }} />
-      </div>
-
-      <div className="relative w-full max-w-sm scale-in">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 pulse-glow"
-            style={{ background: 'var(--g-primary)' }}>
-            <Zap size={30} color="white" />
+    <div className="min-h-screen grid lg:grid-cols-2" style={{ background: '#fff' }}>
+      <div className="flex flex-col justify-between p-6 sm:p-10">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'var(--c-primary)' }}>
+            <GraduationCap size={20} color="#fff" />
           </div>
-          <h1 className="text-4xl font-black gradient-text" style={{ fontFamily: 'Outfit, sans-serif' }}>
-            UniGest
-          </h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--c-text-muted)' }}>
-            Plateforme universitaire intelligente
-          </p>
+          <span className="font-bold text-lg">UniGest</span>
         </div>
 
-        {/* Alerte année terminée */}
-        {reason === 'annee_terminee' && (
-          <div className="mb-4 p-4 rounded-xl border text-sm"
-            style={{ background: 'var(--c-danger-glow)', borderColor: 'rgba(240,82,82,0.3)', color: '#fca5a5' }}>
-            ⚠️ Votre année scolaire est terminée. Réenregistrez-vous pour la nouvelle année.
-          </div>
-        )}
+        <div className="w-full max-w-sm mx-auto py-10">
+          <h1 className="text-2xl font-bold mb-1">Connexion</h1>
+          <p className="text-sm mb-6" style={{ color: 'var(--c-text-muted)' }}>
+            Accédez à votre espace universitaire.
+          </p>
 
-        {/* Card login */}
-        <div className="card-glass">
-          <h2 className="text-xl font-bold mb-6" style={{ color: 'var(--c-text)', fontFamily: 'Outfit, sans-serif' }}>
-            Connexion
-          </h2>
+          {reason === 'annee_terminee' && (
+            <div className="mb-4 p-3 rounded-lg text-sm"
+              style={{ background: 'var(--c-danger-glow)', color: 'var(--c-danger)' }}>
+              Votre année scolaire est terminée. Réenregistrez-vous pour la nouvelle année.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--c-text-muted)' }}>
-                Adresse email
-              </label>
-              <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--c-text-muted)' }} />
-                <input type="email" className="input pl-10" placeholder="email@exemple.com"
-                  value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} required />
-              </div>
+              <label className="block text-sm font-medium mb-1.5">Adresse email</label>
+              <input type="email" className="input" placeholder="nom@exemple.com"
+                value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} required />
             </div>
-
             <div>
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--c-text-muted)' }}>
-                Mot de passe
-              </label>
+              <label className="block text-sm font-medium mb-1.5">Mot de passe</label>
               <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--c-text-muted)' }} />
-                <input type={showPass ? 'text' : 'password'} className="input pl-10 pr-10"
-                  placeholder="••••••••" value={form.password}
-                  onChange={e => setForm({ ...form, password: e.target.value })} required />
+                <input type={showPass ? 'text' : 'password'} className="input pr-11"
+                  value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} required />
                 <button type="button" onClick={() => setShowPass(!showPass)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
-                  style={{ color: 'var(--c-text-muted)' }}>
-                  {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                  className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--c-text-muted)' }}
+                  aria-label={showPass ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
+                  {showPass ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             </div>
-
-            <button type="submit" disabled={loading}
-              className="btn-primary w-full flex items-center justify-center gap-2 mt-2 py-3"
-              style={{ opacity: loading ? 0.7 : 1 }}>
-              {loading
-                ? <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                : <><span>Se connecter</span><ArrowRight size={16} /></>}
+            <button type="submit" disabled={loading} className="btn-primary w-full" style={{ opacity: loading ? 0.7 : 1 }}>
+              {loading ? 'Connexion en cours' : 'Se connecter'}
             </button>
           </form>
-
-          <div className="divider my-5" />
-
-          <p className="text-center text-sm" style={{ color: 'var(--c-text-muted)' }}>
-            Pas encore de compte ?{' '}
-            <Link to="/register" className="font-bold transition-colors hover:opacity-80"
-              style={{ color: 'var(--c-primary)' }}>
-              S'inscrire
-            </Link>
-          </p>
         </div>
 
-        {/* Features preview */}
-        <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-          {[
-            { emoji: '⚡', label: 'Temps réel' },
-            { emoji: '🎯', label: 'Compétences' },
-            { emoji: '💬', label: 'Messagerie' },
-          ].map(f => (
-            <div key={f.label} className="p-2.5 rounded-xl text-xs"
-              style={{ background: 'rgba(255,255,255,0.03)', color: 'var(--c-text-muted)', border: '1px solid var(--c-border)' }}>
-              <div className="text-lg mb-0.5">{f.emoji}</div>
-              {f.label}
-            </div>
-          ))}
+        <p className="text-sm" style={{ color: 'var(--c-text-muted)' }}>
+          Pas encore de compte ?{' '}
+          <Link to="/register" className="font-semibold" style={{ color: 'var(--c-primary)' }}>S'inscrire</Link>
+        </p>
+      </div>
+
+      <div className="hidden lg:block relative overflow-hidden" style={{ background: 'var(--c-primary)' }}>
+        <div className="absolute rounded-full" style={{ width: 420, height: 420, background: '#fff', right: -120, top: -100, opacity: .1 }} />
+        <div className="absolute" style={{ width: 300, height: 300, border: '2px solid #fff', opacity: .25, left: 60, bottom: 90, transform: 'rotate(20deg)' }} />
+        <div className="absolute" style={{ width: 160, height: 160, background: '#fff', opacity: .12, right: 100, bottom: 180, transform: 'rotate(45deg)' }} />
+        <div className="absolute left-12 right-12 top-12 text-white">
+          <h2 className="text-3xl font-bold leading-tight max-w-md">
+            Vos cours, vos notes et vos échanges au même endroit.
+          </h2>
         </div>
       </div>
     </div>

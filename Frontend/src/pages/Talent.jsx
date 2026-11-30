@@ -76,13 +76,13 @@ function TalentCard({ comp, onRate, onMessage, currentUserId }) {
         <div className="absolute bottom-0 left-0 right-0 px-3 pb-2 flex items-end gap-2"
           style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 100%)' }}>
           <div className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0"
-            style={{ background: 'var(--g-primary)', color: 'white', fontFamily: 'Outfit, sans-serif',
+            style={{ background: 'var(--g-primary)', color: 'white', fontFamily: 'Public Sans, sans-serif',
                      boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
             {comp.prenom?.[0]}{comp.nom?.[0]}
           </div>
           <div className="flex-1 min-w-0 pb-0.5">
             <p className="font-black text-sm leading-snug text-white"
-              style={{ fontFamily: 'Outfit, sans-serif',
+              style={{ fontFamily: 'Public Sans, sans-serif',
                        textShadow: '0 1px 4px rgba(0,0,0,0.8)',
                        wordBreak: 'break-word' }}>
               {comp.prenom} {comp.nom}

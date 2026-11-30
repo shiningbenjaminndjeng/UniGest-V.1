@@ -37,7 +37,7 @@ export default function Etudiants() {
   return (
     <div className="space-y-4 md:space-y-6 fade-in">
       <div>
-        <h1 className="text-2xl md:text-3xl" style={{ fontFamily: 'Outfit, sans-serif' }}>Étudiants</h1>
+        <h1 className="text-2xl md:text-3xl" style={{ fontFamily: 'Public Sans, sans-serif' }}>Étudiants</h1>
         <p className="text-sm mt-1" style={{ color: 'var(--c-text-muted)' }}>
           {user?.filiere_nom} · {user?.niveau_code}
         </p>
@@ -57,7 +57,7 @@ export default function Etudiants() {
             </div>
             <div>
               <p className="text-xl md:text-2xl font-bold leading-none"
-                style={{ fontFamily: 'Outfit, sans-serif', color }}>{value}</p>
+                style={{ fontFamily: 'Public Sans, sans-serif', color }}>{value}</p>
               <p className="text-xs mt-0.5" style={{ color: 'var(--c-text-muted)' }}>{label}</p>
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function Etudiants() {
                   style={{
                     background: e.rang === 'delegue' ? 'rgba(167,139,250,0.15)' : 'rgba(91,115,255,0.15)',
                     color:      e.rang === 'delegue' ? 'var(--c-delegue)'        : 'var(--c-primary)',
-                    fontFamily: 'Outfit, sans-serif',
+                    fontFamily: 'Public Sans, sans-serif',
                   }}>
                   {e.prenom?.[0]}{e.nom?.[0]}
                 </div>

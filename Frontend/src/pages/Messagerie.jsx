@@ -145,7 +145,7 @@ export default function Messagerie() {
     <div className="flex flex-col h-full">
       {/* Header + search */}
       <div className="p-4 border-b flex-shrink-0" style={{ borderColor: 'var(--c-border)' }}>
-        <h2 className="font-black text-lg gradient-text mb-3" style={{ fontFamily: 'Outfit, sans-serif' }}>
+        <h2 className="font-black text-lg gradient-text mb-3" style={{ fontFamily: 'Public Sans, sans-serif' }}>
           Messages
         </h2>
         <div className="relative">
