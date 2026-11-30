@@ -64,7 +64,7 @@ export function Evenements() {
     <div className="space-y-4 md:space-y-6 fade-in">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl" style={{ fontFamily: 'Outfit, sans-serif' }}>Événements</h1>
+          <h1 className="text-2xl md:text-3xl" style={{ fontFamily: 'Public Sans, sans-serif' }}>Événements</h1>
           <p className="text-xs md:text-sm mt-1" style={{ color: 'var(--c-text-muted)' }}>
             {evenements.length} événement(s)
           </p>

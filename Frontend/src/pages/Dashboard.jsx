@@ -12,7 +12,7 @@ const StatCard = ({ icon: Icon, label, value, color, bg, delay = 0 }) => (
         style={{ background: bg }}>
         <Icon size={18} style={{ color }} />
       </div>
-      <p className="text-2xl font-black leading-none" style={{ fontFamily: 'Outfit, sans-serif', color }}>
+      <p className="text-2xl font-black leading-none" style={{ fontFamily: 'Public Sans, sans-serif', color }}>
         {value ?? '—'}
       </p>
     </div>
@@ -72,7 +72,7 @@ export default function Dashboard() {
         </div>
         <div className="relative z-10">
           <p className="text-xs mb-1" style={{ color: 'var(--c-text-muted)' }}>{greeting} {ri.greeting}</p>
-          <h1 className="text-2xl md:text-4xl font-black mb-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+          <h1 className="text-2xl md:text-4xl font-black mb-2" style={{ fontFamily: 'Public Sans, sans-serif' }}>
             {user?.prenom}{' '}
             <span className="gradient-text">{user?.nom}</span>
           </h1>
@@ -216,7 +216,7 @@ export default function Dashboard() {
                   style={{ background: 'var(--c-surface2)' }}>
                   <span className="text-base">{idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'}</span>
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"
-                    style={{ background: 'var(--g-primary)', color: 'white', fontFamily: 'Outfit, sans-serif' }}>
+                    style={{ background: 'var(--g-primary)', color: 'white', fontFamily: 'Public Sans, sans-serif' }}>
                     {t.prenom?.[0]}{t.nom?.[0]}
                   </div>
                   <div className="flex-1 min-w-0">

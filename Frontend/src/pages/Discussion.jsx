@@ -249,7 +249,7 @@ export default function Discussion() {
               <div key={disc.id} className="card-hover" style={{ padding: '0.875rem 1rem' }}>
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0"
-                    style={{ background: rc.bg, color: rc.color, fontFamily: 'Outfit, sans-serif' }}>
+                    style={{ background: rc.bg, color: rc.color, fontFamily: 'Public Sans, sans-serif' }}>
                     {disc.prenom?.[0]}{disc.nom?.[0]}
                   </div>
                   <div className="flex-1 min-w-0">
