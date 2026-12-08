@@ -133,7 +133,7 @@ router.post('/login', async (req, res) => {
        LEFT JOIN facultes fac ON f.faculte_id = fac.id
        LEFT JOIN niveaux n ON u.niveau_id = n.id
        LEFT JOIN annees_scolaires a ON u.annee_scolaire_id = a.id
-       WHERE u.email = $1 AND u.actif = TRUE`,
+       WHERE u.email = $1`,
       [email]
     );
 
@@ -149,13 +149,17 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ success: false, message: 'Email ou mot de passe incorrect' });
     }
 
-    // Vérifier l'année scolaire
+    // Vérifier l'année scolaire (un compte désactivé par le nettoyage automatique peut aussi se réinscrire)
     if (user.date_fin && new Date() > new Date(user.date_fin)) {
       return res.status(401).json({
         success: false,
         message: 'Votre année scolaire est terminée. Veuillez vous réenregistrer.',
         code: 'ANNEE_TERMINEE'
       });
+    }
+
+    if (!user.actif) {
+      return res.status(401).json({ success: false, message: 'Compte désactivé' });
     }
 
     // Générer le token
@@ -221,6 +225,75 @@ router.put('/change-password', auth, async (req, res) => {
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
+});
+
+// ============================================
+// Année scolaire suivante (ex. « 2026-2027 »), calculée d'après la date du jour
+// ============================================
+function prochaineAnnee() {
+  const now = new Date();
+  let y = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  if (new Date(`${y + 1}-07-31`) < now) y += 1;
+  return { libelle: `${y}-${y + 1}`, date_debut: `${y}-09-01`, date_fin: `${y + 1}-07-31` };
+}
+
+// GET /api/auth/annees-disponibles — années encore en cours + prochaine année proposée
+router.get('/annees-disponibles', async (req, res) => {
+  try {
+    const r = await pool.query(
+      'SELECT id, libelle, date_debut, date_fin, active FROM annees_scolaires WHERE date_fin >= CURRENT_DATE ORDER BY date_debut');
+    res.json({ success: true, annees: r.rows, prochaine: prochaineAnnee() });
+  } catch (e) { res.status(500).json({ success: false, message: 'Erreur serveur' }); }
+});
+
+// ============================================
+// POST /api/auth/reinscription — passer à une nouvelle année avec le même compte
+// ============================================
+router.post('/reinscription', async (req, res) => {
+  const client = await pool.connect();
+  try {
+    const { email, password, niveau_id, annee_scolaire_id } = req.body;
+    if (!email || !password) return res.status(400).json({ success: false, message: 'Email et mot de passe requis' });
+
+    const u = await client.query(
+      `SELECT u.*, a.date_fin FROM users u LEFT JOIN annees_scolaires a ON u.annee_scolaire_id = a.id WHERE u.email = $1`, [email]);
+    const user = u.rows[0];
+    if (!user || !(await bcrypt.compare(password, user.password_hash)))
+      return res.status(401).json({ success: false, message: 'Email ou mot de passe incorrect' });
+    if (!user.date_fin || new Date() <= new Date(user.date_fin))
+      return res.status(400).json({ success: false, message: 'Votre année scolaire est toujours en cours' });
+
+    const niveau = parseInt(niveau_id) || (user.rang === 'professeur' ? user.niveau_id : null);
+    if (!niveau) return res.status(400).json({ success: false, message: 'Choisissez votre niveau pour la nouvelle année' });
+
+    await client.query('BEGIN');
+    let cible;
+    if (annee_scolaire_id) {
+      cible = (await client.query('SELECT * FROM annees_scolaires WHERE id = $1 AND date_fin >= CURRENT_DATE', [annee_scolaire_id])).rows[0];
+      if (!cible) { await client.query('ROLLBACK'); return res.status(400).json({ success: false, message: 'Année scolaire non valide' }); }
+    } else {
+      cible = (await client.query('SELECT * FROM annees_scolaires WHERE active = TRUE AND date_fin >= CURRENT_DATE LIMIT 1')).rows[0];
+    }
+    if (!cible) {
+      const p = prochaineAnnee();
+      cible = (await client.query(
+        `INSERT INTO annees_scolaires (libelle, date_debut, date_fin, active) VALUES ($1,$2,$3,TRUE)
+         ON CONFLICT (libelle) DO UPDATE SET libelle = EXCLUDED.libelle RETURNING *`,
+        [p.libelle, p.date_debut, p.date_fin])).rows[0];
+    }
+    await client.query('UPDATE annees_scolaires SET active = (id = $1)', [cible.id]);
+    // Un délégué redevient étudiant : les délégués sont désignés à nouveau chaque année
+    await client.query(
+      `UPDATE users SET annee_scolaire_id = $1, niveau_id = $2, actif = TRUE,
+              rang = CASE WHEN rang = 'delegue' THEN 'etudiant' ELSE rang END WHERE id = $3`,
+      [cible.id, niveau, user.id]);
+    await client.query('COMMIT');
+    res.json({ success: true, message: `Réinscription effectuée pour ${cible.libelle}`, annee: cible.libelle });
+  } catch (e) {
+    try { await client.query('ROLLBACK'); } catch {}
+    console.error('Erreur réinscription:', e);
+    res.status(500).json({ success: false, message: 'Erreur serveur' });
+  } finally { client.release(); }
 });
 
 module.exports = router;
