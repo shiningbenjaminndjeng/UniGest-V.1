@@ -9,8 +9,7 @@ import {
   Users, Upload, FileText, File, Image, Download,
   ChevronDown, ChevronUp, X, Eye, Mail, Calendar,
   GraduationCap, Award, FolderOpen, Search, Clock,
-  ExternalLink,
-} from 'lucide-react';
+  ExternalLink, Pin } from 'lucide-react';
 
 // ─────────────────────────────────────────────
 // URL de base du backend pour les fichiers statiques
@@ -329,6 +328,10 @@ function DocumentsTab({ user, ues, canDelete }) {
     catch { toast.error('Erreur suppression'); }
   };
 
+  const handlePin = async (id) => {
+    try { await api.put(`/cours-documents/${id}/epingler`); fetchDocs(); } catch { toast.error('Action impossible'); }
+  };
+
   const ueOptions = [...new Map(docs.map(d => [d.ue_id, { id: d.ue_id, nom: d.ue_nom, code: d.ue_code }])).values()];
 
   const filtered = docs.filter(d => {
@@ -447,7 +450,7 @@ function DocumentsTab({ user, ues, canDelete }) {
                       {/* Infos */}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold truncate" style={{ color: 'var(--c-text)' }}>
-                          {doc.titre}
+                          {doc.titre}{doc.epingle && <span className="badge badge-etudiant ml-2">Épinglé</span>}
                         </p>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                           <span className="text-xs" style={{ color: 'var(--c-text-muted)' }}>
@@ -487,6 +490,14 @@ function DocumentsTab({ user, ues, canDelete }) {
                           title="Télécharger">
                           <Download size={14} />
                         </a>
+                        {user.rang !== 'etudiant' && (
+                          <button onClick={() => handlePin(doc.id)}
+                            className="w-8 h-8 rounded-xl flex items-center justify-center"
+                            style={{ background: 'var(--c-surface2)', color: doc.epingle ? 'var(--c-primary)' : 'var(--c-text-muted)' }}
+                            title={doc.epingle ? 'Désépingler' : 'Épingler en haut'}>
+                            <Pin size={14} fill={doc.epingle ? 'currentColor' : 'none'} />
+                          </button>
+                        )}
                         {(doc.created_by === user.id || canDelete) && (
                           <button onClick={() => handleDelete(doc.id)}
                             className="w-8 h-8 rounded-xl flex items-center justify-center"

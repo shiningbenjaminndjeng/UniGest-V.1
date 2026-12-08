@@ -1,11 +1,14 @@
 // src/pages/Etudiants.jsx — Liste des étudiants responsive mobile
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useSocket } from '../contexts/SocketContext';
 import api from '../utils/api';
 import { Users, Search, Award, User } from 'lucide-react';
 
 export default function Etudiants() {
   const { user } = useAuth();
+  const { enLigne } = useSocket();
   const [etudiants, setEtudiants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -96,19 +99,20 @@ export default function Etudiants() {
           {filtered.map((e, i) => (
             <div key={e.id} className="card-hover" style={{ padding: '1rem', animationDelay: `${i * 20}ms` }}>
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0"
+                <div className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center font-bold text-sm flex-shrink-0"
                   style={{
                     background: e.rang === 'delegue' ? 'rgba(167,139,250,0.15)' : 'rgba(91,115,255,0.15)',
                     color:      e.rang === 'delegue' ? 'var(--c-delegue)'        : 'var(--c-primary)',
                     fontFamily: 'Public Sans, sans-serif',
                   }}>
-                  {e.prenom?.[0]}{e.nom?.[0]}
+                  {e.photo ? <img src={e.photo} alt="" className="w-full h-full object-cover" /> : <>{e.prenom?.[0]}{e.nom?.[0]}</>}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-semibold text-sm truncate" style={{ color: 'var(--c-text)' }}>
+                    <Link to={`/profil/${e.id}`} className="font-semibold text-sm truncate hover:underline" style={{ color: 'var(--c-text)' }}>
                       {e.prenom} {e.nom}
-                    </span>
+                    </Link>
+                    {enLigne?.has(e.id) && <span title="En ligne" className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--c-success)' }} />}
                     {e.rang === 'delegue' && <span className="text-sm">🏛️</span>}
                   </div>
                   {e.matricule && (

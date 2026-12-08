@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SocketProvider } from './contexts/SocketContext';
 
 // Pages existantes
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -16,10 +17,12 @@ import Notes from './pages/Notes';
 import Discussion from './pages/Discussion';
 import Explorer from './pages/Explorer';
 import Profil from './pages/Profils';
+import ProfilPublic from './pages/ProfilPublic';
 
 // Nouveaux modules
 import Competences from './pages/Competences';
 import Talent from './pages/Talent';
+import Annonces from './pages/Annonces';
 import Messagerie from './pages/Messagerie';
 
 // Layout
@@ -40,7 +43,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/login"    element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-      <Route path="/"         element={<Navigate to="/login" replace />} />
+      <Route path="/"         element={<PublicRoute><Landing /></PublicRoute>} />
 
       <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
         <Route path="dashboard"   element={<Dashboard />} />
@@ -52,9 +55,11 @@ function AppRoutes() {
         <Route path="discussion"  element={<Discussion />} />
         <Route path="competences" element={<Competences />} />
         <Route path="talent"      element={<Talent />} />
+        <Route path="annonces"    element={<Annonces />} />
         <Route path="messagerie"  element={<Messagerie />} />
         <Route path="explorer"    element={<Explorer />} />
         <Route path="profil"      element={<Profil />} />
+        <Route path="profil/:id"  element={<ProfilPublic />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

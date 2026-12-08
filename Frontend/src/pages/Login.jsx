@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import api from '../utils/api';
 import { Eye, EyeOff, GraduationCap } from 'lucide-react';
 
 export default function Login() {
@@ -13,6 +14,34 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const reason = params.get('reason');
+  const [reinsc, setReinsc] = useState(false);
+  const [niveaux, setNiveaux] = useState([]);
+  const [dispo, setDispo] = useState({ annees: [], prochaine: null });
+  const [anneeId, setAnneeId] = useState('');
+  const [niveauId, setNiveauId] = useState('');
+
+  const ouvrirReinscription = async () => {
+    try {
+      const [n, d] = await Promise.all([api.get('/niveaux'), api.get('/auth/annees-disponibles')]);
+      setNiveaux(n.data.niveaux || []);
+      setDispo({ annees: d.data.annees || [], prochaine: d.data.prochaine });
+      setAnneeId(d.data.annees?.[0]?.id || '');
+    } catch { /* la liste restera vide */ }
+    setReinsc(true);
+  };
+
+  const reinscrire = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await api.post('/auth/reinscription', { email: form.email, password: form.password, niveau_id: niveauId, annee_scolaire_id: anneeId || undefined });
+      await login(form.email, form.password);
+      toast.success('Bienvenue dans la nouvelle année');
+      navigate('/dashboard');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Réinscription impossible');
+    } finally { setLoading(false); }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,6 +51,7 @@ export default function Login() {
       toast.success('Connexion réussie');
       navigate('/dashboard');
     } catch (err) {
+      if (err.response?.data?.code === 'ANNEE_TERMINEE') { await ouvrirReinscription(); return; }
       toast.error(err.response?.data?.message || 'Email ou mot de passe incorrect');
     } finally { setLoading(false); }
   };
@@ -49,7 +79,36 @@ export default function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {reinsc && (
+            <form onSubmit={reinscrire} className="space-y-4">
+              <div className="p-3 rounded-lg text-sm" style={{ background: 'var(--c-warning-glow)', color: 'var(--c-warning)' }}>
+                Votre année scolaire est terminée. Choisissez votre niveau pour passer à la nouvelle année avec le même compte.
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1.5">Nouvelle année scolaire</label>
+                {dispo.annees.length > 0 ? (
+                  <select className="select" value={anneeId} onChange={e => setAnneeId(e.target.value)}>
+                    {dispo.annees.map(a => <option key={a.id} value={a.id}>{a.libelle}</option>)}
+                  </select>
+                ) : (
+                  <p className="text-sm font-semibold">{dispo.prochaine?.libelle}
+                    <span className="font-normal" style={{ color: 'var(--c-text-muted)' }}> (ouverte à votre réinscription)</span>
+                  </p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1.5">Niveau scolaire</label>
+                <select className="select" required value={niveauId} onChange={e => setNiveauId(e.target.value)}>
+                  <option value="">Choisir votre niveau</option>
+                  {niveaux.map(n => <option key={n.id} value={n.id}>{n.libelle}</option>)}
+                </select>
+              </div>
+              <button type="submit" disabled={loading} className="btn-primary w-full">{loading ? 'Réinscription en cours' : 'Passer à la nouvelle année'}</button>
+              <button type="button" className="btn-ghost w-full" onClick={() => setReinsc(false)}>Annuler</button>
+            </form>
+          )}
+
+          <form onSubmit={handleSubmit} className={reinsc ? 'hidden' : 'space-y-4'}>
             <div>
               <label className="block text-sm font-medium mb-1.5">Adresse email</label>
               <input type="email" className="input" placeholder="nom@exemple.com"
@@ -80,9 +139,8 @@ export default function Login() {
       </div>
 
       <div className="hidden lg:block relative overflow-hidden" style={{ background: 'var(--c-primary)' }}>
-        <div className="absolute rounded-full" style={{ width: 420, height: 420, background: '#fff', right: -120, top: -100, opacity: .1 }} />
-        <div className="absolute" style={{ width: 300, height: 300, border: '2px solid #fff', opacity: .25, left: 60, bottom: 90, transform: 'rotate(20deg)' }} />
-        <div className="absolute" style={{ width: 160, height: 160, background: '#fff', opacity: .12, right: 100, bottom: 180, transform: 'rotate(45deg)' }} />
+        <img src="/etudiants.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(47,85,164,.92), rgba(47,85,164,.25))' }} />
         <div className="absolute left-12 right-12 top-12 text-white">
           <h2 className="text-3xl font-bold leading-tight max-w-md">
             Vos cours, vos notes et vos échanges au même endroit.

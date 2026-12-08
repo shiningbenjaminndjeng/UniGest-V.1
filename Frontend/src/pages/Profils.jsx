@@ -1,5 +1,6 @@
 // src/pages/Profil.jsx — Profil et paramètres de l'utilisateur
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { reduirePhoto } from '../utils/photo';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
@@ -12,6 +13,21 @@ export default function Profil() {
   const [showNew, setShowNew] = useState(false);
   const [pwd, setPwd] = useState({ ancien: '', nouveau: '', confirmation: '' });
   const [loading, setLoading] = useState(false);
+  const [photo, setPhoto] = useState(null);
+  useEffect(() => {
+    if (user?.id) api.get(`/etudiants/user/${user.id}`).then(r => setPhoto(r.data.user.photo || null)).catch(() => {});
+  }, [user?.id]);
+  const changerPhoto = async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      const data = await reduirePhoto(f);
+      await api.put('/etudiants/me/photo', { photo: data });
+      setPhoto(data); toast.success('Photo mise à jour');
+    } catch { toast.error('Impossible d’enregistrer la photo'); }
+  };
+  const retirerPhoto = async () => {
+    try { await api.put('/etudiants/me/photo', { photo: null }); setPhoto(null); } catch {}
+  };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
@@ -100,6 +116,19 @@ export default function Profil() {
       </div>
 
       {/* Onglet Informations */}
+      <div className="card flex items-center gap-4 mb-4">
+        <div className="w-20 h-20 rounded-xl overflow-hidden flex items-center justify-center text-2xl font-bold flex-shrink-0"
+          style={{ background: 'var(--c-primary-glow)', color: 'var(--c-primary)' }}>
+          {photo ? <img src={photo} alt="" className="w-full h-full object-cover" /> : <>{user?.prenom?.[0]}{user?.nom?.[0]}</>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <label className="btn-outline cursor-pointer">Changer la photo
+            <input type="file" accept="image/*" className="hidden" onChange={changerPhoto} />
+          </label>
+          {photo && <button type="button" className="btn-ghost" onClick={retirerPhoto}>Retirer</button>}
+        </div>
+      </div>
+
       {tab === 'infos' && (
         <div className="card fade-in space-y-0">
           <h3 className="font-semibold mb-4" style={{ color: 'var(--c-text)' }}>Informations personnelles</h3>

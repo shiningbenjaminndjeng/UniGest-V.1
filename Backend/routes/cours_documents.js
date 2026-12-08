@@ -14,7 +14,7 @@ router.get('/ue/:ue_id', auth, async (req, res) => {
        FROM cours_documents cd
        JOIN users u ON cd.created_by = u.id
        WHERE cd.ue_id = $1
-       ORDER BY cd.created_at DESC`,
+       ORDER BY cd.epingle DESC NULLS LAST, cd.created_at DESC`,
       [ue_id]
     );
     res.json({ success: true, documents: result.rows });
@@ -35,7 +35,7 @@ router.get('/filiere/:filiere_id/niveau/:niveau_id', auth, async (req, res) => {
        JOIN users u ON cd.created_by = u.id
        JOIN unites_enseignement ue ON cd.ue_id = ue.id
        WHERE cd.filiere_id = $1 AND cd.niveau_id = $2
-       ORDER BY cd.created_at DESC`,
+       ORDER BY cd.epingle DESC NULLS LAST, cd.created_at DESC`,
       [filiere_id, niveau_id]
     );
     res.json({ success: true, documents: result.rows });
@@ -106,6 +106,19 @@ router.delete('/:id', auth, async (req, res) => {
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
+});
+
+// PUT /api/cours-documents/:id/epingler — épingle ou désépingle (délégués et professeurs)
+router.put('/:id/epingler', auth, async (req, res) => {
+  try {
+    if (req.user.rang === 'etudiant') return res.status(403).json({ success: false, message: 'Non autorisé' });
+    const d = await pool.query('SELECT filiere_id, niveau_id FROM cours_documents WHERE id = $1', [req.params.id]);
+    if (!d.rows[0]) return res.status(404).json({ success: false, message: 'Document introuvable' });
+    if (req.user.rang === 'delegue' && (d.rows[0].filiere_id !== req.user.filiere_id || d.rows[0].niveau_id !== req.user.niveau_id))
+      return res.status(403).json({ success: false, message: 'Non autorisé' });
+    const r = await pool.query('UPDATE cours_documents SET epingle = NOT COALESCE(epingle, false) WHERE id = $1 RETURNING epingle', [req.params.id]);
+    res.json({ success: true, epingle: r.rows[0].epingle });
+  } catch (e) { res.status(500).json({ success: false, message: 'Erreur serveur' }); }
 });
 
 module.exports = router;

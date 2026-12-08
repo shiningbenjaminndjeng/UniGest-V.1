@@ -19,7 +19,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const u = error.config?.url || '';
+    if (error.response?.status === 401 && !u.includes('/auth/login') && !u.includes('/auth/reinscription')) {
       const code = error.response?.data?.code;
       if (code === 'ANNEE_TERMINEE') {
         localStorage.clear();

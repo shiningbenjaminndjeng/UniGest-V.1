@@ -80,6 +80,7 @@ app.use('/api/annees',          require('./routes/annees'));
 app.use('/api/niveaux',         require('./routes/niveaux'));
 app.use('/api/cours-documents', require('./routes/cours_documents'));
 app.use('/api/competences',     require('./routes/competences'));
+app.use('/api/annonces',        require('./routes/annonces'));
 app.use('/api/messagerie',      require('./routes/messagerie'));
 
 // Route de santé (health check)
@@ -115,6 +116,9 @@ app.use(errorHandler);
 // ============================================
 // SOCKET.IO — Gestion des connexions temps réel
 // ============================================
+const enLigne = new Map(); // user_id -> nombre de connexions
+const diffuserPresence = () => io.emit('presence', [...enLigne.keys()]);
+
 io.on('connection', (socket) => {
   console.log(`🔌 Utilisateur connecté: ${socket.id}`);
 
@@ -126,6 +130,9 @@ io.on('connection', (socket) => {
 
   socket.on('join_user_room', ({ user_id }) => {
     socket.join(`user_${user_id}`);
+    socket.data.uid = Number(user_id);
+    enLigne.set(socket.data.uid, (enLigne.get(socket.data.uid) || 0) + 1);
+    diffuserPresence();
   });
 
   socket.on('join_prof_rooms', (filieres) => {
@@ -140,8 +147,29 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => {
     console.log(`🔌 Utilisateur déconnecté: ${socket.id}`);
+    const uid = socket.data.uid;
+    if (uid) {
+      const n = (enLigne.get(uid) || 1) - 1;
+      if (n <= 0) enLigne.delete(uid); else enLigne.set(uid, n);
+      diffuserPresence();
+    }
   });
 });
+
+// ============================================
+// RAPPELS — événements dans les prochaines 24 h (vérification toutes les 10 min)
+// ============================================
+setInterval(async () => {
+  try {
+    const dbRappels = require('./config/db');
+    const r = await dbRappels.query(
+      `UPDATE evenements SET rappel_envoye = true
+       WHERE rappel_envoye = false AND date_evenement::timestamp BETWEEN NOW() AND NOW() + INTERVAL '24 hours'
+       RETURNING id, titre, filiere_id, niveau_id`);
+    r.rows.forEach(e => io.to(`filiere_${e.filiere_id}_niveau_${e.niveau_id}`)
+      .emit('rappel_evenement', { message: `Rappel : « ${e.titre} » a lieu dans moins de 24 h` }));
+  } catch (e) { /* table pas encore migrée : on ignore */ }
+}, 10 * 60 * 1000);
 
 // ============================================
 // CRON JOB — Suppression des comptes expirés
