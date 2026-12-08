@@ -1,5 +1,6 @@
 // src/pages/Etudiants.jsx — Liste des étudiants responsive mobile
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../utils/api';
 import { Users, Search, Award, User } from 'lucide-react';
@@ -106,9 +107,9 @@ export default function Etudiants() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-semibold text-sm truncate" style={{ color: 'var(--c-text)' }}>
+                    <Link to={`/profil/${e.id}`} className="font-semibold text-sm truncate hover:underline" style={{ color: 'var(--c-text)' }}>
                       {e.prenom} {e.nom}
-                    </span>
+                    </Link>
                     {e.rang === 'delegue' && <span className="text-sm">🏛️</span>}
                   </div>
                   {e.matricule && (

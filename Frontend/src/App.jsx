@@ -17,6 +17,7 @@ import Notes from './pages/Notes';
 import Discussion from './pages/Discussion';
 import Explorer from './pages/Explorer';
 import Profil from './pages/Profils';
+import ProfilPublic from './pages/ProfilPublic';
 
 // Nouveaux modules
 import Competences from './pages/Competences';
@@ -56,6 +57,7 @@ function AppRoutes() {
         <Route path="messagerie"  element={<Messagerie />} />
         <Route path="explorer"    element={<Explorer />} />
         <Route path="profil"      element={<Profil />} />
+        <Route path="profil/:id"  element={<ProfilPublic />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -1,9 +1,10 @@
 // src/pages/Discussion.jsx — Discussion responsive mobile
 import { useEffect, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
-import { MessageSquare, Plus, Trash2, Mic, MicOff, Send, Volume2, Lock, Unlock, X } from 'lucide-react';
+import { MessageSquare, Plus, Trash2, Mic, MicOff, Send, Volume2, Lock, Unlock, X , CornerUpLeft } from 'lucide-react';
 import { useSocket } from '../contexts/SocketContext';
 
 export default function Discussion() {
@@ -20,6 +21,20 @@ export default function Discussion() {
   const [audioUrl, setAudioUrl] = useState(null);
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
+  const [replyTo, setReplyTo] = useState(null);
+  const [mentions, setMentions] = useState([]);
+  const [membres, setMembres] = useState([]);
+  useEffect(() => {
+    if (!user) return;
+    api.get(`/etudiants/filiere/${user.filiere_id}/niveau/${user.niveau_id}`)
+      .then(r => setMembres((r.data.etudiants || []).filter(m => m.id !== user.id))).catch(() => {});
+  }, [user]);
+  const tagger = (id) => {
+    const m = membres.find(x => String(x.id) === String(id));
+    if (!m) return;
+    setMessage(prev => `${prev}${prev && !prev.endsWith(' ') ? ' ' : ''}@${m.prenom} ${m.nom} `);
+    setMentions(prev => prev.includes(m.id) ? prev : [...prev, m.id]);
+  };
 
   const canWrite = isDelegue() || ouvertATous;
 
@@ -36,7 +51,10 @@ export default function Discussion() {
 
   useEffect(() => {
     if (!socket) return;
-    const handler = (data) => setDiscussions(prev => [data.discussion, ...prev]);
+    const handler = (data) => {
+      setDiscussions(prev => [data.discussion, ...prev]);
+      if (data.discussion?.mentions?.includes(user.id)) toast(`${data.discussion.prenom} vous a mentionné`);
+    };
     const permHandler = (data) => setOuvertATous(data.ouvert_a_tous);
     socket.on('nouvelle_discussion', handler);
     socket.on('permission_changed', permHandler);
@@ -82,6 +100,8 @@ export default function Discussion() {
       const fd = new FormData();
       fd.append('filiere_id', user.filiere_id);
       fd.append('niveau_id', user.niveau_id);
+      if (replyTo) fd.append('reply_to', replyTo.id);
+      fd.append('mentions', JSON.stringify(mentions));
       if (audioBlob) {
         fd.append('type', 'vocal');
         fd.append('audio', audioBlob, 'message.webm');
@@ -90,7 +110,7 @@ export default function Discussion() {
         fd.append('contenu', message.trim());
       }
       await api.post('/discussions', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-      setMessage(''); setAudioBlob(null); setAudioUrl(null); setShowForm(false);
+      setMessage(''); setAudioBlob(null); setAudioUrl(null); setShowForm(false); setReplyTo(null); setMentions([]);
       toast.success('Message envoyé !');
       fetch();
     } catch (err) {
@@ -180,9 +200,24 @@ export default function Discussion() {
             </button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-3">
+            {replyTo && (
+              <div className="flex items-start justify-between gap-2 p-2.5 rounded-lg text-xs"
+                style={{ background: 'var(--c-surface2)', borderLeft: '3px solid var(--c-primary)' }}>
+                <span style={{ color: 'var(--c-text-muted)' }}>
+                  Réponse à <b>{replyTo.prenom} {replyTo.nom}</b> : {replyTo.type === 'vocal' ? 'message vocal' : (replyTo.contenu || '').slice(0, 80)}
+                </span>
+                <button type="button" onClick={() => setReplyTo(null)}><X size={14} /></button>
+              </div>
+            )}
             <textarea className="input resize-none" rows={3}
               placeholder="Votre message..." value={message}
               onChange={e => setMessage(e.target.value)} disabled={!!audioBlob} />
+            {membres.length > 0 && !audioBlob && (
+              <select className="select text-sm" value="" onChange={e => tagger(e.target.value)}>
+                <option value="">Taguer une personne…</option>
+                {membres.map(m => <option key={m.id} value={m.id}>{m.prenom} {m.nom}</option>)}
+              </select>
+            )}
 
             <div className="flex items-center gap-2">
               <div className="flex-1 h-px" style={{ background: 'var(--c-border)' }} />
@@ -246,7 +281,8 @@ export default function Discussion() {
             const rc = RANG_COLOR[disc.rang] || RANG_COLOR.etudiant;
             const isMe = disc.created_by === user.id;
             return (
-              <div key={disc.id} className="card-hover" style={{ padding: '0.875rem 1rem' }}>
+              <div key={disc.id} id={`msg-${disc.id}`} className="card-hover"
+                style={{ padding: '0.875rem 1rem', borderLeft: disc.mentions?.includes(user.id) ? '3px solid var(--c-primary)' : undefined }}>
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0"
                     style={{ background: rc.bg, color: rc.color, fontFamily: 'Public Sans, sans-serif' }}>
@@ -255,9 +291,9 @@ export default function Discussion() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                        <span className="font-semibold text-sm truncate" style={{ color: 'var(--c-text)' }}>
+                        <Link to={`/profil/${disc.created_by}`} className="font-semibold text-sm truncate hover:underline" style={{ color: 'var(--c-text)' }}>
                           {disc.prenom} {disc.nom}
-                        </span>
+                        </Link>
                         <span className={`badge badge-${disc.rang} text-[10px]`}>{disc.rang}</span>
                         {disc.type === 'vocal' && (
                           <span className="flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-lg"
@@ -277,6 +313,12 @@ export default function Discussion() {
                         )}
                       </div>
                     </div>
+                    {disc.reply_to && (
+                      <div className="mt-1.5 p-2 rounded-lg text-xs"
+                        style={{ background: 'var(--c-surface2)', borderLeft: '3px solid var(--c-border2)', color: 'var(--c-text-muted)' }}>
+                        <b>{disc.reply_prenom} {disc.reply_nom}</b> : {disc.reply_type === 'vocal' ? 'message vocal' : (disc.reply_contenu || 'message supprimé').slice(0, 100)}
+                      </div>
+                    )}
                     {disc.type === 'texte' && disc.contenu && (
                       <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap"
                         style={{ color: 'var(--c-text)', lineHeight: 1.5 }}>
@@ -285,6 +327,13 @@ export default function Discussion() {
                     )}
                     {disc.type === 'vocal' && disc.media_url && (
                       <audio src={disc.media_url} controls className="mt-2 w-full max-w-xs" />
+                    )}
+                    {canWrite && (
+                      <button type="button" className="mt-2 inline-flex items-center gap-1 text-xs font-medium"
+                        style={{ color: 'var(--c-primary)' }}
+                        onClick={() => { setReplyTo(disc); setShowForm(true); window.scrollTo({ top: 0 }); }}>
+                        <CornerUpLeft size={12} /> Répondre
+                      </button>
                     )}
                   </div>
                 </div>

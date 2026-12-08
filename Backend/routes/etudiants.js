@@ -77,4 +77,18 @@ router.get('/filiere/:filiere_id/niveau/:niveau_id/professeurs', auth, async (re
   }
 });
 
+// GET /api/etudiants/user/:id — profil public d'un utilisateur
+router.get('/user/:id', auth, async (req, res) => {
+  try {
+    const r = await pool.query(
+      `SELECT u.id, u.nom, u.prenom, u.rang, u.matricule, f.nom AS filiere_nom, n.code AS niveau_code
+       FROM users u
+       LEFT JOIN filieres f ON u.filiere_id = f.id
+       LEFT JOIN niveaux n ON u.niveau_id = n.id
+       WHERE u.id = $1`, [req.params.id]);
+    if (!r.rows.length) return res.status(404).json({ success: false, message: 'Utilisateur introuvable' });
+    res.json({ success: true, user: r.rows[0] });
+  } catch (e) { res.status(500).json({ success: false, message: 'Erreur serveur' }); }
+});
+
 module.exports = router;

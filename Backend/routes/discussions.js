@@ -11,9 +11,12 @@ router.get('/filiere/:filiere_id/niveau/:niveau_id', auth, async (req, res) => {
   try {
     const { filiere_id, niveau_id } = req.params;
     const result = await pool.query(
-      `SELECT d.*, u.nom, u.prenom, u.rang
+      `SELECT d.*, u.nom, u.prenom, u.rang,
+              r.contenu AS reply_contenu, r.type AS reply_type, ru.prenom AS reply_prenom, ru.nom AS reply_nom
        FROM discussions d
        JOIN users u ON d.created_by = u.id
+       LEFT JOIN discussions r ON d.reply_to = r.id
+       LEFT JOIN users ru ON r.created_by = ru.id
        WHERE d.filiere_id = $1 AND d.niveau_id = $2
        ORDER BY d.created_at DESC
        LIMIT 100`,
@@ -86,6 +89,9 @@ router.put('/permissions', auth, checkRang(['delegue']), async (req, res) => {
 router.post('/', auth, upload.single('audio'), async (req, res) => {
   try {
     const { contenu, type, filiere_id, niveau_id } = req.body;
+    const reply_to = parseInt(req.body.reply_to) || null;
+    let mentions = [];
+    try { mentions = JSON.parse(req.body.mentions || '[]').map(Number).filter(Boolean); } catch {}
     const user = req.user;
 
     // Vérifier appartenance
@@ -112,10 +118,16 @@ router.post('/', auth, upload.single('audio'), async (req, res) => {
     const media_url = req.file ? `/uploads/discussions/${req.file.filename}` : null;
 
     const result = await pool.query(
-      `INSERT INTO discussions (contenu, type, media_url, filiere_id, niveau_id, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-      [contenu, type || 'texte', media_url, filiere_id, niveau_id, user.id]
+      `INSERT INTO discussions (contenu, type, media_url, filiere_id, niveau_id, created_by, reply_to, mentions)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+      [contenu, type || 'texte', media_url, filiere_id, niveau_id, user.id, reply_to, mentions]
     );
+    let reply = {};
+    if (reply_to) {
+      const rr = await pool.query(
+        `SELECT d.contenu, d.type, u.prenom, u.nom FROM discussions d JOIN users u ON d.created_by = u.id WHERE d.id = $1`, [reply_to]);
+      if (rr.rows[0]) reply = { reply_contenu: rr.rows[0].contenu, reply_type: rr.rows[0].type, reply_prenom: rr.rows[0].prenom, reply_nom: rr.rows[0].nom };
+    }
 
     const discussion = result.rows[0];
 
@@ -125,6 +137,7 @@ router.post('/', auth, upload.single('audio'), async (req, res) => {
       message: `💬 ${user.prenom} ${user.nom}: ${contenu?.substring(0, 50) || 'Message vocal'}`,
       discussion: {
         ...discussion,
+        ...reply,
         nom: user.nom,
         prenom: user.prenom,
         rang: user.rang
