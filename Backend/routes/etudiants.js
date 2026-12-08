@@ -28,7 +28,7 @@ router.get('/filiere/:filiere_id/niveau/:niveau_id', auth, async (req, res) => {
       // Accès complet à sa propre filière
       query = `
         SELECT u.id, u.nom, u.prenom, u.rang, u.matricule, 
-               u.date_naissance, u.lieu_naissance, u.email,
+               u.photo, u.date_naissance, u.lieu_naissance, u.email,
                n.code as niveau_code
         FROM users u
         LEFT JOIN niveaux n ON u.niveau_id = n.id
@@ -75,6 +75,31 @@ router.get('/filiere/:filiere_id/niveau/:niveau_id/professeurs', auth, async (re
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
+});
+
+// GET /api/etudiants/user/:id — profil public d'un utilisateur
+router.get('/user/:id', auth, async (req, res) => {
+  try {
+    const r = await pool.query(
+      `SELECT u.id, u.nom, u.prenom, u.rang, u.matricule, u.photo, f.nom AS filiere_nom, n.code AS niveau_code
+       FROM users u
+       LEFT JOIN filieres f ON u.filiere_id = f.id
+       LEFT JOIN niveaux n ON u.niveau_id = n.id
+       WHERE u.id = $1`, [req.params.id]);
+    if (!r.rows.length) return res.status(404).json({ success: false, message: 'Utilisateur introuvable' });
+    res.json({ success: true, user: r.rows[0] });
+  } catch (e) { res.status(500).json({ success: false, message: 'Erreur serveur' }); }
+});
+
+// PUT /api/etudiants/me/photo — enregistre sa photo de profil (image réduite côté navigateur)
+router.put('/me/photo', auth, async (req, res) => {
+  try {
+    const { photo } = req.body;
+    if (photo !== null && (typeof photo !== 'string' || !/^data:image\/jpeg;base64,/.test(photo) || photo.length > 150000))
+      return res.status(400).json({ success: false, message: 'Image invalide ou trop lourde' });
+    await pool.query('UPDATE users SET photo = $1 WHERE id = $2', [photo, req.user.id]);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ success: false, message: 'Erreur serveur' }); }
 });
 
 module.exports = router;

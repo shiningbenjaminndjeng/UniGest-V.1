@@ -11,6 +11,7 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [messagesNonLus, setMessagesNonLus] = useState(0);
+  const [enLigne, setEnLigne] = useState(new Set());
   const competenceListenersRef = useRef(new Set());
   const socketRef = useRef(null);
 
@@ -30,6 +31,12 @@ export const SocketProvider = ({ children }) => {
 
     s.on('nouvel_evenement', (data) => {
       toast('📅 ' + data.message, { duration: 5000, icon: '📅' });
+      addNotif({ ...data, type: 'evenement', source: 'evenements', time: Date.now() });
+    });
+
+    s.on('presence', (ids) => setEnLigne(new Set(ids.map(Number))));
+    s.on('rappel_evenement', (data) => {
+      toast(data.message, { duration: 6000 });
       addNotif({ ...data, type: 'evenement', source: 'evenements', time: Date.now() });
     });
 
@@ -88,6 +95,11 @@ export const SocketProvider = ({ children }) => {
   const marquerLu = (id) =>
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, lu: true } : n));
 
+  // Les notifications d'une page disparaissent quand on la consulte
+  const marquerSource = useCallback((source) => {
+    setNotifications(prev => prev.filter(n => n.source !== source));
+  }, []);
+
   const marquerTousLus = () =>
     setNotifications(prev => prev.map(n => ({ ...n, lu: true })));
 
@@ -105,6 +117,8 @@ export const SocketProvider = ({ children }) => {
       messagesNonLus,
       resetMessagesNonLus,
       subscribeToCompetences,
+      enLigne,
+      marquerSource,
     }}>
       {children}
     </SocketContext.Provider>
