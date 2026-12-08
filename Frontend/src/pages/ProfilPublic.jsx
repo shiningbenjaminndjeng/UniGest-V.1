@@ -24,9 +24,9 @@ export default function ProfilPublic() {
     <div className="page-content max-w-3xl mx-auto space-y-4">
       <div className="card">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-bold"
+          <div className="w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center text-xl font-bold"
             style={{ background: 'var(--c-primary-glow)', color: 'var(--c-primary)' }}>
-            {u.prenom?.[0]}{u.nom?.[0]}
+            {u.photo ? <img src={u.photo} alt="" className="w-full h-full object-cover" /> : <>{u.prenom?.[0]}{u.nom?.[0]}</>}
           </div>
           <div className="min-w-0">
             <h1 className="text-xl font-bold">{u.prenom} {u.nom}</h1>

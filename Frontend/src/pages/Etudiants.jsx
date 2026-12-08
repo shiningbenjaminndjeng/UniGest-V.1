@@ -99,13 +99,13 @@ export default function Etudiants() {
           {filtered.map((e, i) => (
             <div key={e.id} className="card-hover" style={{ padding: '1rem', animationDelay: `${i * 20}ms` }}>
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0"
+                <div className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center font-bold text-sm flex-shrink-0"
                   style={{
                     background: e.rang === 'delegue' ? 'rgba(167,139,250,0.15)' : 'rgba(91,115,255,0.15)',
                     color:      e.rang === 'delegue' ? 'var(--c-delegue)'        : 'var(--c-primary)',
                     fontFamily: 'Public Sans, sans-serif',
                   }}>
-                  {e.prenom?.[0]}{e.nom?.[0]}
+                  {e.photo ? <img src={e.photo} alt="" className="w-full h-full object-cover" /> : <>{e.prenom?.[0]}{e.nom?.[0]}</>}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">

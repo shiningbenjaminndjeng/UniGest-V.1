@@ -80,6 +80,7 @@ app.use('/api/annees',          require('./routes/annees'));
 app.use('/api/niveaux',         require('./routes/niveaux'));
 app.use('/api/cours-documents', require('./routes/cours_documents'));
 app.use('/api/competences',     require('./routes/competences'));
+app.use('/api/annonces',        require('./routes/annonces'));
 app.use('/api/messagerie',      require('./routes/messagerie'));
 
 // Route de santé (health check)

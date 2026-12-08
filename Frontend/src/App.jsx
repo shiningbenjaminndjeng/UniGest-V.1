@@ -22,6 +22,7 @@ import ProfilPublic from './pages/ProfilPublic';
 // Nouveaux modules
 import Competences from './pages/Competences';
 import Talent from './pages/Talent';
+import Annonces from './pages/Annonces';
 import Messagerie from './pages/Messagerie';
 
 // Layout
@@ -54,6 +55,7 @@ function AppRoutes() {
         <Route path="discussion"  element={<Discussion />} />
         <Route path="competences" element={<Competences />} />
         <Route path="talent"      element={<Talent />} />
+        <Route path="annonces"    element={<Annonces />} />
         <Route path="messagerie"  element={<Messagerie />} />
         <Route path="explorer"    element={<Explorer />} />
         <Route path="profil"      element={<Profil />} />

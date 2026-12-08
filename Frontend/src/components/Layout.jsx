@@ -6,8 +6,7 @@ import {
   GraduationCap, LayoutDashboard, Users, BookOpen,
   Library, Calendar, FileText, MessageSquare,
   Compass, LogOut, Bell, UserCircle, Star, Mail,
-  ChevronLeft, ChevronRight, Zap, Menu, X
-} from 'lucide-react';
+  ChevronLeft, ChevronRight, Zap, Menu, X, Megaphone } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
 const NAV_ITEMS = [
@@ -19,6 +18,7 @@ const NAV_ITEMS = [
   { to: '/notes',        icon: FileText,           label: 'Notes'       },
   { to: '/discussion',   icon: MessageSquare,      label: 'Discussion'  },
   { to: '/competences',  icon: Star,               label: 'Compétences' },
+  { to: '/annonces',     icon: Megaphone,          label: 'Annonces'    },
   { to: '/messagerie',   icon: Mail,               label: 'Messagerie'  },
   { to: '/explorer',     icon: Compass,            label: 'Explorer'    },
   { to: '/profil',       icon: UserCircle,         label: 'Mon Profil'  },
