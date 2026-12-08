@@ -80,9 +80,8 @@ export default function Login() {
       </div>
 
       <div className="hidden lg:block relative overflow-hidden" style={{ background: 'var(--c-primary)' }}>
-        <div className="absolute rounded-full" style={{ width: 420, height: 420, background: '#fff', right: -120, top: -100, opacity: .1 }} />
-        <div className="absolute" style={{ width: 300, height: 300, border: '2px solid #fff', opacity: .25, left: 60, bottom: 90, transform: 'rotate(20deg)' }} />
-        <div className="absolute" style={{ width: 160, height: 160, background: '#fff', opacity: .12, right: 100, bottom: 180, transform: 'rotate(45deg)' }} />
+        <img src="/etudiants.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(47,85,164,.92), rgba(47,85,164,.25))' }} />
         <div className="absolute left-12 right-12 top-12 text-white">
           <h2 className="text-3xl font-bold leading-tight max-w-md">
             Vos cours, vos notes et vos échanges au même endroit.

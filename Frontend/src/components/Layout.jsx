@@ -404,10 +404,9 @@ export default function Layout() {
         <nav
           className="md:hidden fixed bottom-0 left-0 right-0 z-30 flex border-t"
           style={{
-            background: 'rgba(17,24,39,0.97)',
+            background: '#ffffff',
             borderColor: 'var(--c-border)',
-            backdropFilter: 'blur(20px)',
-            height: '64px',
+            height: '68px',
             paddingBottom: 'env(safe-area-inset-bottom)',
           }}
         >
@@ -422,9 +421,10 @@ export default function Layout() {
                 className="flex-1 flex flex-col items-center justify-center gap-0.5 relative"
                 style={{ minHeight: '44px' }}
               >
-                <div className="relative">
+                <div className="relative flex items-center justify-center rounded-full"
+                  style={{ width: 52, height: 30, background: isActive ? 'var(--c-primary-glow)' : 'transparent' }}>
                   <Icon
-                    size={22}
+                    size={21}
                     style={{ color: isActive ? 'var(--c-primary)' : 'var(--c-text-muted)' }}
                   />
                   {isMsgLink && messagesNonLus > 0 && (
@@ -439,8 +439,8 @@ export default function Layout() {
                   )}
                 </div>
                 <span
-                  className="text-[10px] font-medium"
-                  style={{ color: isActive ? 'var(--c-primary)' : 'var(--c-text-muted)' }}
+                  className="text-[11px]"
+                  style={{ color: isActive ? 'var(--c-primary)' : 'var(--c-text-muted)', fontWeight: isActive ? 700 : 500 }}
                 >
                   {label}
                 </span>
