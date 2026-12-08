@@ -2,11 +2,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useSocket } from '../contexts/SocketContext';
 import api from '../utils/api';
 import { Users, Search, Award, User } from 'lucide-react';
 
 export default function Etudiants() {
   const { user } = useAuth();
+  const { enLigne } = useSocket();
   const [etudiants, setEtudiants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -110,6 +112,7 @@ export default function Etudiants() {
                     <Link to={`/profil/${e.id}`} className="font-semibold text-sm truncate hover:underline" style={{ color: 'var(--c-text)' }}>
                       {e.prenom} {e.nom}
                     </Link>
+                    {enLigne?.has(e.id) && <span title="En ligne" className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--c-success)' }} />}
                     {e.rang === 'delegue' && <span className="text-sm">🏛️</span>}
                   </div>
                   {e.matricule && (

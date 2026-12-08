@@ -29,6 +29,16 @@ export default function Discussion() {
     api.get(`/etudiants/filiere/${user.filiere_id}/niveau/${user.niveau_id}`)
       .then(r => setMembres((r.data.etudiants || []).filter(m => m.id !== user.id))).catch(() => {});
   }, [user]);
+  const majReactions = (id, reactions) => setDiscussions(prev => prev.map(x => x.id === id ? { ...x, reactions } : x));
+  const reagir = async (id, emoji) => {
+    try { const r = await api.post(`/discussions/${id}/react`, { emoji }); majReactions(id, r.data.reactions); } catch {}
+  };
+  useEffect(() => {
+    if (!socket) return;
+    const h = (d) => majReactions(d.discussion_id, d.reactions);
+    socket.on('reaction_update', h);
+    return () => socket.off('reaction_update', h);
+  }, [socket]);
   const tagger = (id) => {
     const m = membres.find(x => String(x.id) === String(id));
     if (!m) return;
@@ -280,6 +290,7 @@ export default function Discussion() {
           {discussions.map(disc => {
             const rc = RANG_COLOR[disc.rang] || RANG_COLOR.etudiant;
             const isMe = disc.created_by === user.id;
+            const groupes = (disc.reactions || []).reduce((a, r) => { (a[r.emoji] = a[r.emoji] || []).push(r.user_id); return a; }, {});
             return (
               <div key={disc.id} id={`msg-${disc.id}`} className="card-hover"
                 style={{ padding: '0.875rem 1rem', borderLeft: disc.mentions?.includes(user.id) ? '3px solid var(--c-primary)' : undefined }}>
@@ -328,6 +339,18 @@ export default function Discussion() {
                     {disc.type === 'vocal' && disc.media_url && (
                       <audio src={disc.media_url} controls className="mt-2 w-full max-w-xs" />
                     )}
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {['👍', '✅', '❤️'].map(em => {
+                        const moi = groupes[em]?.includes(user.id);
+                        return (
+                          <button key={em} type="button" onClick={() => reagir(disc.id, em)}
+                            className="px-2 py-0.5 rounded-full text-xs border"
+                            style={{ borderColor: moi ? 'var(--c-primary)' : 'var(--c-border)', background: moi ? 'var(--c-primary-glow2)' : '#fff' }}>
+                            {em}{groupes[em]?.length ? ` ${groupes[em].length}` : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
                     {canWrite && (
                       <button type="button" className="mt-2 inline-flex items-center gap-1 text-xs font-medium"
                         style={{ color: 'var(--c-primary)' }}

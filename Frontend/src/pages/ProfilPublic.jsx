@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../utils/api';
+import { useSocket } from '../contexts/SocketContext';
 
 export default function ProfilPublic() {
   const { id } = useParams();
+  const { enLigne } = useSocket();
   const [u, setU] = useState(null);
   const [comp, setComp] = useState(null);
   const [erreur, setErreur] = useState(false);
@@ -30,6 +32,7 @@ export default function ProfilPublic() {
             <h1 className="text-xl font-bold">{u.prenom} {u.nom}</h1>
             <div className="flex flex-wrap items-center gap-2 mt-1">
               <span className={`badge badge-${u.rang}`}>{u.rang}</span>
+              {enLigne?.has(u.id) && <span className="text-sm font-medium" style={{ color: 'var(--c-success)' }}>En ligne</span>}
               {u.matricule && <span className="text-sm" style={{ color: 'var(--c-text-muted)' }}>{u.matricule}</span>}
             </div>
             <p className="text-sm mt-1" style={{ color: 'var(--c-text-muted)' }}>

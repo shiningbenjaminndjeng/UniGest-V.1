@@ -12,7 +12,8 @@ router.get('/filiere/:filiere_id/niveau/:niveau_id', auth, async (req, res) => {
     const { filiere_id, niveau_id } = req.params;
     const result = await pool.query(
       `SELECT d.*, u.nom, u.prenom, u.rang,
-              r.contenu AS reply_contenu, r.type AS reply_type, ru.prenom AS reply_prenom, ru.nom AS reply_nom
+              r.contenu AS reply_contenu, r.type AS reply_type,
+              COALESCE((SELECT json_agg(json_build_object('emoji', mr.emoji, 'user_id', mr.user_id)) FROM message_reactions mr WHERE mr.discussion_id = d.id), '[]') AS reactions, ru.prenom AS reply_prenom, ru.nom AS reply_nom
        FROM discussions d
        JOIN users u ON d.created_by = u.id
        LEFT JOIN discussions r ON d.reply_to = r.id
@@ -151,6 +152,24 @@ router.post('/', auth, upload.single('audio'), async (req, res) => {
     console.error(error);
     res.status(500).json({ success: false, message: 'Erreur serveur' });
   }
+});
+
+// POST /api/discussions/:id/react — ajoute ou retire une réaction
+router.post('/:id/react', auth, async (req, res) => {
+  try {
+    const emoji = String(req.body.emoji || '').slice(0, 8);
+    if (!['👍', '✅', '❤️'].includes(emoji)) return res.status(400).json({ success: false, message: 'Réaction invalide' });
+    const id = parseInt(req.params.id);
+    const d = await pool.query('SELECT filiere_id, niveau_id FROM discussions WHERE id = $1', [id]);
+    if (!d.rows[0] || d.rows[0].filiere_id !== req.user.filiere_id || d.rows[0].niveau_id !== req.user.niveau_id)
+      return res.status(403).json({ success: false, message: 'Non autorisé' });
+    const del = await pool.query('DELETE FROM message_reactions WHERE discussion_id=$1 AND user_id=$2 AND emoji=$3', [id, req.user.id, emoji]);
+    if (del.rowCount === 0) await pool.query('INSERT INTO message_reactions (discussion_id, user_id, emoji) VALUES ($1,$2,$3)', [id, req.user.id, emoji]);
+    const rx = await pool.query('SELECT emoji, user_id FROM message_reactions WHERE discussion_id = $1', [id]);
+    req.app.get('io').to(`filiere_${d.rows[0].filiere_id}_niveau_${d.rows[0].niveau_id}`)
+      .emit('reaction_update', { discussion_id: id, reactions: rx.rows });
+    res.json({ success: true, reactions: rx.rows });
+  } catch (e) { res.status(500).json({ success: false, message: 'Erreur serveur' }); }
 });
 
 // DELETE /api/discussions/:id

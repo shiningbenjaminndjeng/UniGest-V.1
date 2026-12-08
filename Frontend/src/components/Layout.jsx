@@ -41,7 +41,7 @@ const RANG_STYLE = {
 
 export default function Layout() {
   const { user, logout } = useAuth();
-  const { nbNonLu, notifications, messagesNonLus } = useSocket();
+  const { nbNonLu, notifications, messagesNonLus, marquerSource } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
   const [showNotifs, setShowNotifs] = useState(false);
@@ -50,6 +50,12 @@ export default function Layout() {
   const [scrolled, setScrolled] = useState(false);
 
   const rs = RANG_STYLE[user?.rang] || RANG_STYLE.etudiant;
+
+  useEffect(() => {
+    const parPage = { '/discussion': 'discussion', '/evenements': 'evenements', '/cours': 'cours', '/messagerie': 'messagerie' };
+    const source = parPage[location.pathname];
+    if (source) marquerSource(source);
+  }, [location.pathname, marquerSource]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
