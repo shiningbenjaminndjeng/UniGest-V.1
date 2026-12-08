@@ -444,12 +444,7 @@ export default function Layout() {
                 >
                   {label}
                 </span>
-                {isActive && (
-                  <div
-                    className="absolute top-0 left-1/2 -translate-x-1/2 rounded-full"
-                    style={{ width: '32px', height: '2px', background: 'var(--c-primary)' }}
-                  />
-                )}
+                
               </NavLink>
             );
           })}
